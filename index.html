@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'self' https://api.tiingo.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio Analyzer</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <h1 id="page-title">Portfolio Analyzer</h1>
+      <nav aria-label="Views">
+        <a id="settings-link" href="#settings" data-testid="settings-link">Settings</a>
+        <a id="back-link" href="#" data-testid="back-link" hidden>Back</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section id="main-view" aria-labelledby="holdings-heading">
+        <div id="notices" class="notices"></div>
+
+        <h2 id="holdings-heading">Holdings</h2>
+        <form id="add-form" class="add-form" novalidate data-testid="add-form">
+          <label for="symbol-input">Add a symbol</label>
+          <input
+            id="symbol-input"
+            name="symbol"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="characters"
+            placeholder="e.g. AAPL"
+            data-testid="symbol-input"
+          />
+          <button id="add-button" type="submit" data-testid="add-button">Add</button>
+          <p id="add-error" class="field-error" hidden></p>
+        </form>
+
+        <form id="upload-form" class="upload-form" novalidate data-testid="upload-form">
+          <label for="upload-input">Upload holdings CSV files</label>
+          <input
+            id="upload-input"
+            name="holdings-files"
+            type="file"
+            accept=".csv,text/csv"
+            multiple
+            aria-describedby="upload-help"
+            data-testid="upload-input"
+          />
+          <p id="upload-help" class="help">
+            Symbols are read from the first column. Each file gets its own table. The file is read
+            in this browser and is not uploaded anywhere.
+          </p>
+          <p id="upload-status" class="status-line" role="status" aria-live="polite"></p>
+        </form>
+
+        <p id="status-line" class="status-line"></p>
+        <p id="announcer" class="visually-hidden" role="status" aria-live="polite"></p>
+
+        <p id="empty-message" class="empty-message" hidden>
+          No holdings yet. Add a stock symbol above to see how far it is from its 50-day average.
+        </p>
+
+        <p id="table-help" class="help" hidden>
+          Sigma distance is how many standard deviations the last close is from the 50-day average.
+        </p>
+        <div id="view-tabs" class="view-tabs" role="tablist" aria-label="Holdings view">
+          <button
+            id="tab-accounts"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="holdings-tables"
+            data-testid="tab-accounts"
+          >
+            By account
+          </button>
+          <button
+            id="tab-all"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="all-holdings"
+            tabindex="-1"
+            data-testid="tab-all"
+          >
+            All holdings
+          </button>
+        </div>
+        <div id="holdings-tables" role="tabpanel" aria-labelledby="tab-accounts"></div>
+        <div id="all-holdings" role="tabpanel" aria-labelledby="tab-all" hidden></div>
+        <template id="holdings-table-template">
+          <section class="holdings-table">
+            <h3 class="table-heading"></h3>
+            <div class="table-scroll">
+              <table class="analysis-table" role="table" aria-describedby="table-help">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">Symbol</th>
+                    <th scope="col" role="columnheader" class="num">Last close</th>
+                    <th scope="col" role="columnheader" class="num">50-day average</th>
+                    <th
+                      scope="col"
+                      role="columnheader"
+                      class="num"
+                      title="How far the last close is above or below the 50-day average, in percent"
+                    >
+                      % from average
+                    </th>
+                    <th
+                      scope="col"
+                      role="columnheader"
+                      class="num"
+                      title="How many standard deviations the last close is from the 50-day average"
+                    >
+                      Sigma distance <span class="info-mark" aria-hidden="true">ⓘ</span>
+                    </th>
+                    <th scope="col" role="columnheader">Tier</th>
+                    <th scope="col" role="columnheader" class="date-header" hidden>Date</th>
+                    <th scope="col" role="columnheader">
+                      <span class="visually-hidden">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="analysis-rows" role="rowgroup"></tbody>
+              </table>
+            </div>
+          </section>
+        </template>
+
+        <section id="unpriced" class="unpriced" aria-labelledby="unpriced-heading" hidden>
+          <h3 id="unpriced-heading">Could not price</h3>
+          <ul id="unpriced-list"></ul>
+        </section>
+      </section>
+
+      <section id="settings-view" aria-labelledby="key-label" hidden>
+        <form id="key-form" class="key-form" novalidate data-testid="key-form">
+          <label id="key-label" for="key-input">Price-service API key</label>
+          <div class="key-row">
+            <input
+              id="key-input"
+              name="key"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+              aria-describedby="key-help"
+              data-testid="key-input"
+            />
+            <button id="key-toggle" type="button" aria-pressed="false" data-testid="key-toggle">
+              Show
+            </button>
+          </div>
+          <p id="key-help" class="help">
+            Kept only in this browser on this machine. Never put it in a file you commit.
+          </p>
+          <p id="key-error" class="field-error" hidden></p>
+          <div class="key-actions">
+            <button id="key-save" type="submit" data-testid="key-save">Save</button>
+            <button id="key-clear" type="button" data-testid="key-clear">Clear key</button>
+          </div>
+          <p id="key-status" class="status-line" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <dialog id="remove-dialog" aria-labelledby="remove-dialog-title" aria-modal="true">
+      <h2 id="remove-dialog-title">Remove from your holdings?</h2>
+      <div class="dialog-actions">
+        <button id="remove-cancel" type="button" data-testid="remove-cancel">Cancel</button>
+        <button id="remove-confirm" type="button" class="danger" data-testid="remove-confirm">
+          Remove
+        </button>
+      </div>
+    </dialog>
+
+    <script src="js/sigma.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/holdings.js"></script>
+    <!-- Made from the holdings CSV files by scripts/make_web_holdings.py; git-ignored. -->
+    <script src="holdings-data.js"></script>
+    <script src="js/file-holdings.js"></script>
+    <script src="js/uploaded-holdings.js"></script>
+    <script src="js/api-key.js"></script>
+    <script src="js/price-service.js"></script>
+    <script src="js/kept-prices.js"></script>
+    <script src="js/analysis-run.js"></script>
+    <script src="js/display-kit.js"></script>
+    <script src="js/main-view.js"></script>
+    <script src="js/settings-view.js"></script>
+    <script src="js/page-shell.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+// Made by scripts/make_web_holdings.py from the holdings CSV files. Do not edit;
+// do not commit (git-ignored). Re-run the script after changing a CSV file.
+globalThis.PortfolioWeb = Object.assign(globalThis.PortfolioWeb || {}, {
+  FILE_HOLDINGS: {"sources": ["holdings-401k.csv", "holdings-currency.csv", "holdings-fidelity-1234.csv", "holdings-preciousmedals.csv"], "files": [{"name": "holdings-401k.csv", "symbols": ["AMZN", "SPY", "SPYV", "SPYG", "FCNTX", "VBIL", "VBK", "VBR", "VXUS", "FNDF", "CGXU", "BND", "BOND"]}, {"name": "holdings-currency.csv", "symbols": ["UUP"]}, {"name": "holdings-fidelity-1234.csv", "symbols": ["CAT", "NVDA", "MSFT", "META", "GOOG", "BRK-B", "DKS", "AIPO", "CSCO", "SHOP", "GEV", "GDX"]}, {"name": "holdings-preciousmedals.csv", "symbols": ["GLD", "SLV", "GDX", "G", "WPM"]}], "symbols": ["AMZN", "SPY", "SPYV", "SPYG", "FCNTX", "VBIL", "VBK", "VBR", "VXUS", "FNDF", "CGXU", "BND", "BOND", "UUP", "CAT", "NVDA", "MSFT", "META", "GOOG", "BRK-B", "DKS", "AIPO", "CSCO", "SHOP", "GEV", "GDX", "GLD", "SLV", "G", "WPM"]},
+});
